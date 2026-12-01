@@ -36,11 +36,11 @@ class StateManager:
                     state = json.load(f)
                     # Validate state is for same test set
                     if state.get('test_cases_hash') != self.test_cases_hash:
-                        print("⚠️ Test cases have changed, starting fresh run")
+                        print("Test cases have changed, starting fresh run")
                         return self._create_new_state()
                     return state
             except Exception as e:
-                print(f"⚠️ Could not load state file: {e}, starting fresh")
+                print(f"Could not load state file: {e}, starting fresh")
                 return self._create_new_state()
         return self._create_new_state()
     
@@ -68,7 +68,7 @@ class StateManager:
             with open(self.state_file, 'w', encoding='utf-8') as f:
                 json.dump(self.state, f, indent=2, default=str)
         except Exception as e:
-            print(f"⚠️ Could not save state: {e}")
+            print(f"Could not save state: {e}")
     
     def is_completed(self, test_id: str) -> bool:
         """Check if a test has been completed."""

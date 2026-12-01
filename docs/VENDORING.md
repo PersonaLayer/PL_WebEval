@@ -13,7 +13,7 @@ One-time setup (Windows PowerShell)
 2) From PersonaLayer_Main/PL_WebEval, run the helper to vendor and build:
    - .\scripts\vendor_playwright_mcp.ps1 -SourcePath "..\..\ModularV2\playwright-mcp-main"
    - What it does:
-     - Copies source → src/pl_webeval/playwright-mcp-main (excluding node_modules, .git, dist, etc.)
+     - Copies source src/pl_webeval/playwright-mcp-main (excluding node_modules, .git, dist, etc.)
      - Runs npm ci (or npm install) and npm run build if available
      - Locates cli.js and writes PLAYWRIGHT_MCP_CLI_PATH into .env
 3) Verify .env contains:

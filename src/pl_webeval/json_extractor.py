@@ -142,7 +142,7 @@ def extract_first_json(text: str, context: str = "generic") -> Optional[Dict]:
                             except Exception:
                                 break  # stop searching further
 
-    # Enhanced comma-fixing function for missing delimiters
+    # Comma-fixing function for missing delimiters
     def fix_missing_commas(json_str: str) -> str:
         """Fix missing commas between JSON properties by analyzing line-by-line structure."""
         lines = json_str.split('\n')

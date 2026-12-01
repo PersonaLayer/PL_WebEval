@@ -176,13 +176,13 @@ class OpenRouterClient:
         try:
             decoded = base64.b64decode(image_data, validate=True)
         except Exception as e:
-            print(f"    ⚠️ Could not decode screenshot for optimization: {e}; using original")
+            print(f"    Could not decode screenshot for optimization: {e}; using original")
             return image_data, orig_mime
 
         if len(decoded) <= max_size:
             return image_data, orig_mime
 
-        print(f"    🖼️ Optimizing large image ({len(decoded)} bytes -> target: {max_size} bytes)")
+        print(f"    Optimizing large image ({len(decoded)} bytes -> target: {max_size} bytes)")
 
         # Try to optimize with Pillow if available; otherwise keep original (never truncate arbitrarily)
         try:
@@ -190,7 +190,7 @@ class OpenRouterClient:
             try:
                 from PIL import Image
             except ImportError:
-                print("    ⚠️ Pillow not installed; skipping image compression. Using original image.")
+                print("    Pillow not installed; skipping image compression. Using original image.")
                 return image_data, orig_mime
 
             # Load original image
@@ -237,7 +237,7 @@ class OpenRouterClient:
             return optimized_b64, "image/jpeg"
 
         except Exception as e:
-            print(f"    ⚠️ Image optimization pipeline failed: {e}; using original")
+            print(f"    Image optimization pipeline failed: {e}; using original")
             return image_data, orig_mime
     
     def _optimize_messages(self, messages: List[Dict]) -> List[Dict]:
@@ -267,7 +267,7 @@ class OpenRouterClient:
                                 optimized_item['image_url'] = {'url': f"{new_header},{optimized_b64}"}
                                 optimized_content.append(optimized_item)
                             except Exception as e:
-                                print(f"    ⚠️ Could not optimize data URL image: {e}; using original")
+                                print(f"    Could not optimize data URL image: {e}; using original")
                                 optimized_content.append(content_item)
                         else:
                             optimized_content.append(content_item)
@@ -333,7 +333,7 @@ class OpenRouterClient:
         for attempt in range(max_retries):
             async with httpx.AsyncClient() as client:
                 try:
-                    print(f"    🔄 LLM API attempt {attempt + 1}/{max_retries} for {analysis_type} | model={model} | response_format={'yes' if 'response_format' in payload else 'no'} | images={'yes' if has_images else 'no'}")
+                    print(f"    LLM API attempt {attempt + 1}/{max_retries} for {analysis_type} | model={model} | response_format={'yes' if 'response_format' in payload else 'no'} | images={'yes' if has_images else 'no'}")
                     response = await client.post(
                         f"{self.base_url}/chat/completions",
                         headers=headers,
@@ -369,7 +369,7 @@ class OpenRouterClient:
                             # Keep previous retry behavior if we can still retry
                             raw_preview = raw_text[:400]
                             if attempt < max_retries - 1:
-                                print(f"    ⚠️ JSON decode error, retrying... ({je}); attempted JSON snippet extraction")
+                                print(f"    JSON decode error, retrying... ({je}); attempted JSON snippet extraction")
                                 await asyncio.sleep(2 ** attempt)  # Exponential backoff
                                 continue
                             raise ValueError(f"Non-JSON response from OpenRouter: {je}; status={getattr(response, 'status_code', 'N/A')}; body_preview={raw_preview}") from je
@@ -380,20 +380,20 @@ class OpenRouterClient:
                         # If response_format was requested and we get empty content,
                         # let the calling method handle the retry logic with their own strategy
                         if effective_response_format and attempt == max_retries - 1:
-                            print(f"    ⚠️ Empty content with response_format, letting caller handle retry...")
+                            print(f"    Empty content with response_format, letting caller handle retry...")
                             # Return the result as-is, let the caller's retry logic handle it
                             break
                         
                         if attempt < max_retries - 1:
-                            print(f"    ⚠️ Empty content received, retrying with different parameters...")
+                            print(f"    Empty content received, retrying with different parameters...")
                             # Try different strategies to get non-empty content
                             if "response_format" in payload:
                                 del payload["response_format"]
-                                print(f"    🔧 Removed response_format to improve compatibility")
+                                print(f"    Removed response_format to improve compatibility")
                             # Increase temperature slightly to encourage more verbose responses
                             if payload.get("temperature", 0.7) < 0.3:
                                 payload["temperature"] = 0.3
-                                print(f"    🔧 Increased temperature to encourage more verbose responses")
+                                print(f"    Increased temperature to encourage more verbose responses")
                             await asyncio.sleep(2 ** attempt)
                             continue
                         # Save raw response for debugging only if not using response_format
@@ -402,9 +402,9 @@ class OpenRouterClient:
                                 raw_response_path = f"raw_empty_response_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
                                 with open(raw_response_path, 'w', encoding='utf-8') as f:
                                     json.dump(result, f, indent=2)
-                                print(f"    📄 Saved raw empty response to {raw_response_path}")
+                                print(f"    Saved raw empty response to {raw_response_path}")
                             except Exception as save_e:
-                                print(f"    ⚠️ Could not save raw response: {save_e}")
+                                print(f"    Could not save raw response: {save_e}")
                             raise ValueError("Empty content received from OpenRouter API after all retries")
                     
                     # Success! Break out of retry loop
@@ -421,18 +421,18 @@ class OpenRouterClient:
                     except Exception:
                         body_text_log = ""
                     try:
-                        print(f"    ❌ HTTP {status} during {analysis_type} | model={model} | attempt={attempt + 1}/{max_retries}")
+                        print(f"    HTTP {status} during {analysis_type} | model={model} | attempt={attempt + 1}/{max_retries}")
                         if body_text_log:
                             body_preview_log = body_text_log.replace('\r', ' ').replace('\n', ' ')
-                            print(f"    ↪  4xx response body (preview 1000 chars): {body_preview_log[:1000]}")
-                        print(f"    ↪  Sent params: response_format={'yes' if 'response_format' in payload else 'no'}, temperature={temperature}, max_tokens={max_tokens}, images={'yes' if has_images else 'no'}")
+                            print(f"     4xx response body (preview 1000 chars): {body_preview_log[:1000]}")
+                        print(f"     Sent params: response_format={'yes' if 'response_format' in payload else 'no'}, temperature={temperature}, max_tokens={max_tokens}, images={'yes' if has_images else 'no'}")
                     except Exception:
                         pass
 
                     can_retry_without_format = response_format is not None and status in (400, 422)
                     
                     if can_retry_without_format and "response_format" in payload:
-                        print(f"    🔧 Removing response_format due to compatibility issue (status: {status}); will retry without it")
+                        print(f"    Removing response_format due to compatibility issue (status: {status}); will retry without it")
                         payload.pop("response_format", None)
                         # do not return yet; allow next loop iteration
                         continue
@@ -471,14 +471,14 @@ class OpenRouterClient:
                                         filtered = [{"type": "text", "text": "Screenshot omitted due to provider constraints. Use textual snapshot only."}]
                                     m["content"] = filtered
                             if modified:
-                                print("    🔧 Removed image_url parts from messages due to provider 400 on inline_data/bytes")
+                                print("    Removed image_url parts from messages due to provider 400 on inline_data/bytes")
                                 await asyncio.sleep(2 ** attempt)
                                 continue
                         except Exception:
                             pass
                     
                     if attempt < max_retries - 1:
-                        print(f"    ⚠️ HTTP error (status: {status}), retrying...")
+                        print(f"    HTTP error (status: {status}), retrying...")
                         await asyncio.sleep(2 ** attempt)
                         continue
                     
@@ -503,6 +503,6 @@ class OpenRouterClient:
             analysis_type=analysis_type,
             timestamp=datetime.now().isoformat()
         )
-        print(f"    ⏱️ LLM response_time={response_time:.2f}s; tokens: prompt={usage.get('prompt_tokens', 0)}, completion={usage.get('completion_tokens', 0)}")
+        print(f"    LLM response_time={response_time:.2f}s; tokens: prompt={usage.get('prompt_tokens', 0)}, completion={usage.get('completion_tokens', 0)}")
         
         return result, metrics

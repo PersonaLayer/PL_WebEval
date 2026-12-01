@@ -72,35 +72,47 @@ class StatisticsGenerator:
     def _aggregate_results(self) -> List[Dict[str, Any]]:
         """Aggregate test results from individual test directories."""
         rows = []
-        
-        # Find all test directories
+
+        # Find all test directories - check both direct subdirs and website subdirs
+        test_dirs = []
+
+        # First, check for direct test directories (legacy format)
         for test_dir in self.run_dir.iterdir():
             if not test_dir.is_dir():
                 continue
-                
+            if test_dir.name.startswith("website_"):
+                # This is a website subdirectory, look inside it
+                for sub_dir in test_dir.iterdir():
+                    if sub_dir.is_dir():
+                        test_dirs.append(sub_dir)
+            else:
+                # Direct test directory
+                test_dirs.append(test_dir)
+
+        for test_dir in test_dirs:
             test_info = test_dir / "test_info.txt"
             comp_json = test_dir / "comprehensive_analysis.json"
-            
+
             if not test_info.exists():
                 continue
-            
+
             # Parse test info
             base_data = {
                 "test_dir": str(test_dir),
                 "site_id": test_dir.name,
             }
-            
+
             # Parse test_info.txt
             info_data = self._parse_test_info(test_info)
             base_data.update(info_data)
-            
+
             # Parse comprehensive_analysis.json if available
             if comp_json.exists():
                 json_data = self._parse_json_metrics(comp_json)
                 base_data.update(json_data)
-            
+
             rows.append(base_data)
-        
+
         # Write aggregated CSV
         if rows:
             fieldnames = sorted(set(k for row in rows for k in row.keys()))
@@ -108,9 +120,9 @@ class StatisticsGenerator:
                 writer = csv.DictWriter(f, fieldnames=fieldnames)
                 writer.writeheader()
                 writer.writerows(rows)
-            
+
             logger.info(f"Aggregated {len(rows)} test results to {self.agg_csv}")
-        
+
         return rows
     
     def _parse_test_info(self, path: Path) -> Dict[str, Any]:
@@ -123,6 +135,7 @@ class StatisticsGenerator:
             "delta_acc": None,
             "adaptation_score": None,
             "adaptation_score_max": None,
+            "wcag_baseline": None,
             "wcag_adapted": None,
             "timestamp": "",
             "test_num": None,
@@ -159,6 +172,7 @@ class StatisticsGenerator:
                                 data["bot_detection"] = match.group(1).lower() == "true"
                             elif key == "baseline_acc":
                                 data["baseline_acc"] = float(match.group(1))
+                                data["wcag_baseline"] = data["baseline_acc"]  # WCAG baseline is the baseline accessibility score
                             elif key == "adapted_acc":
                                 data["adapted_acc"] = float(match.group(1))
                             elif key == "adaptation_score":
@@ -253,6 +267,7 @@ class StatisticsGenerator:
                 "mean_adapted_accessibility": safe_mean([r.get("adapted_acc") for r in items]),
                 "mean_delta_accessibility": safe_mean([r.get("delta_acc") for r in items]),
                 "mean_adaptation_score": safe_mean([r.get("adaptation_score") for r in items]),
+                "mean_wcag_baseline": safe_mean([r.get("wcag_baseline") for r in items]),
                 "mean_wcag_adapted": safe_mean([r.get("wcag_adapted") for r in items]),
             }
             persona_summary.append(summary)
@@ -263,7 +278,7 @@ class StatisticsGenerator:
         # Write persona summary CSV
         fieldnames = ["ux_profile", "n_tests", "mean_baseline_accessibility",
                      "mean_adapted_accessibility", "mean_delta_accessibility",
-                     "mean_adaptation_score", "mean_wcag_adapted"]
+                     "mean_adaptation_score", "mean_wcag_baseline", "mean_wcag_adapted"]
         
         with open(self.persona_csv, "w", newline="", encoding="utf-8") as f:
             writer = csv.DictWriter(f, fieldnames=fieldnames)
@@ -464,8 +479,8 @@ class StatisticsGenerator:
             
             # Per-persona results
             f.write("## Persona-wise Results\n\n")
-            f.write("| UX Profile | Tests | Baseline | Adapted | Improvement | WCAG | Adaptation Score |\n")
-            f.write("|------------|-------|----------|---------|-------------|------|------------------|\n")
+            f.write("| UX Profile | Tests | Baseline | Adapted | Improvement | WCAG Baseline | WCAG Adapted | Adaptation Score |\n")
+            f.write("|------------|-------|----------|---------|-------------|---------------|--------------|------------------|\n")
             
             for row in persona_summary:
                 f.write(f"| {row['ux_profile']} ")
@@ -482,10 +497,13 @@ class StatisticsGenerator:
                     f.write(f"| {delta:+.1f} pp ")
                 else:
                     f.write("| N/A ")
-                
-                wcag = row.get('mean_wcag_adapted')
-                f.write(f"| {wcag:.1f}% " if wcag is not None else "| N/A ")
-                
+
+                wcag_baseline = row.get('mean_wcag_baseline')
+                f.write(f"| {wcag_baseline:.1f}% " if wcag_baseline is not None else "| N/A ")
+
+                wcag_adapted = row.get('mean_wcag_adapted')
+                f.write(f"| {wcag_adapted:.1f}% " if wcag_adapted is not None else "| N/A ")
+
                 score = row.get('mean_adaptation_score')
                 f.write(f"| {score:.1f} " if score is not None else "| N/A ")
                 

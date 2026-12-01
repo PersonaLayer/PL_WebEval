@@ -15,19 +15,19 @@ def check_node():
     try:
         result = subprocess.run(["node", "--version"], capture_output=True, text=True)
         if result.returncode == 0:
-            print(f"✅ Node.js is installed: {result.stdout.strip()}")
+            print(f"Node.js is installed: {result.stdout.strip()}")
             return True
     except FileNotFoundError:
         pass
     
-    print("❌ Node.js is not installed!")
+    print("Node.js is not installed!")
     print("Please install Node.js from https://nodejs.org/")
     print("Recommended: Node.js 18.x or later")
     return False
 
 def install_playwright_mcp():
     """Install the Playwright MCP server globally."""
-    print("\n📦 Installing Playwright MCP server...")
+    print("\nInstalling Playwright MCP server...")
     
     try:
         # Install the Playwright MCP server globally
@@ -36,28 +36,28 @@ def install_playwright_mcp():
         result = subprocess.run(cmd, capture_output=True, text=True)
         
         if result.returncode != 0:
-            print(f"⚠️ npm install had issues: {result.stderr}")
+            print(f"npm install had issues: {result.stderr}")
             # Try with npx instead
-            print("\n🔄 Trying alternative installation with npx...")
+            print("\nTrying alternative installation with npx...")
             cmd = ["npx", "-y", "@upstash/playwright-mcp-server", "--version"]
             result = subprocess.run(cmd, capture_output=True, text=True)
             if result.returncode == 0:
-                print("✅ Playwright MCP server is available via npx")
+                print("Playwright MCP server is available via npx")
                 return True
         else:
-            print("✅ Playwright MCP server installed successfully")
+            print("Playwright MCP server installed successfully")
             return True
             
     except FileNotFoundError:
-        print("❌ npm is not found. Please ensure Node.js is properly installed.")
+        print("npm is not found. Please ensure Node.js is properly installed.")
         return False
     except Exception as e:
-        print(f"❌ Error installing Playwright MCP: {e}")
+        print(f"Error installing Playwright MCP: {e}")
         return False
 
 def install_playwright_browsers():
     """Install Playwright browsers."""
-    print("\n🌐 Installing Playwright browsers...")
+    print("\nInstalling Playwright browsers...")
     
     try:
         # Install Chromium browser for Playwright
@@ -66,26 +66,26 @@ def install_playwright_browsers():
         result = subprocess.run(cmd, capture_output=True, text=True)
         
         if result.returncode == 0:
-            print("✅ Chromium browser installed")
+            print("Chromium browser installed")
         else:
-            print(f"⚠️ Browser installation had issues: {result.stderr}")
+            print(f"Browser installation had issues: {result.stderr}")
             
         # Install system dependencies on Linux
         if sys.platform.startswith('linux'):
-            print("\n📦 Installing system dependencies (Linux)...")
+            print("\nInstalling system dependencies (Linux)...")
             cmd = ["npx", "playwright", "install-deps", "chromium"]
             subprocess.run(cmd, capture_output=True, text=True)
-            print("✅ System dependencies installed")
+            print("System dependencies installed")
             
     except Exception as e:
-        print(f"⚠️ Could not install browsers: {e}")
+        print(f"Could not install browsers: {e}")
         print("You may need to run: npx playwright install chromium")
 
 def create_env_file():
     """Create or update .env file with Playwright settings."""
     env_path = Path("PersonaLayer_Main/PL_WebEval/.env")
     
-    print(f"\n📝 Configuring environment settings...")
+    print(f"\nConfiguring environment settings...")
     
     env_content = []
     playwright_configured = False
@@ -114,13 +114,13 @@ def create_env_file():
         with open(env_path, 'w') as f:
             f.write('\n'.join(env_content))
         
-        print(f"✅ Updated .env file with Playwright settings")
+        print(f"Updated .env file with Playwright settings")
     else:
-        print(f"✅ Playwright settings already configured in .env")
+        print(f"Playwright settings already configured in .env")
 
 def test_playwright_connection():
     """Test if Playwright can be launched."""
-    print("\n🧪 Testing Playwright connection...")
+    print("\nTesting Playwright connection...")
     
     try:
         test_script = """
@@ -143,28 +143,28 @@ const { chromium } = require('playwright');
         )
         
         if "SUCCESS" in result.stdout:
-            print("✅ Playwright is working correctly!")
+            print("Playwright is working correctly!")
             return True
         else:
-            print(f"⚠️ Playwright test had issues: {result.stderr}")
+            print(f"Playwright test had issues: {result.stderr}")
             return False
             
     except subprocess.TimeoutExpired:
-        print("⚠️ Playwright test timed out")
+        print("Playwright test timed out")
         return False
     except Exception as e:
-        print(f"⚠️ Could not test Playwright: {e}")
+        print(f"Could not test Playwright: {e}")
         return False
 
 def main():
     """Main setup function."""
     print("=" * 60)
-    print("🔧 PL_WebEval Playwright Setup")
+    print("PL_WebEval Playwright Setup")
     print("=" * 60)
     
     # Step 1: Check Node.js
     if not check_node():
-        print("\n❌ Setup failed: Node.js is required")
+        print("\nSetup failed: Node.js is required")
         print("\nPlease install Node.js first:")
         print("1. Visit https://nodejs.org/")
         print("2. Download and install Node.js (LTS version recommended)")
@@ -173,7 +173,7 @@ def main():
     
     # Step 2: Install Playwright MCP
     if not install_playwright_mcp():
-        print("\n⚠️ Playwright MCP installation had issues")
+        print("\nPlaywright MCP installation had issues")
         print("\nYou can try manual installation:")
         print("1. Run: npm install -g @upstash/playwright-mcp-server")
         print("2. Or use: npx -y @upstash/playwright-mcp-server")
@@ -187,18 +187,18 @@ def main():
     # Step 5: Test connection
     if test_playwright_connection():
         print("\n" + "=" * 60)
-        print("✅ Setup completed successfully!")
+        print("Setup completed successfully!")
         print("=" * 60)
-        print("\n📌 Next steps:")
+        print("\nNext steps:")
         print("1. Ensure your OPENROUTER_API_KEY is set in the .env file")
         print("2. Run: python -m pl_webeval.cli")
-        print("\n💡 Tips:")
+        print("\nTips:")
         print("- For better bot evasion, keep PLAYWRIGHT_HEADLESS=false")
         print("- If you encounter issues, try running with visible browser")
         print("- Some sites may still block automation - this is expected")
         return 0
     else:
-        print("\n⚠️ Setup completed with warnings")
+        print("\nSetup completed with warnings")
         print("\nIf Playwright isn't working, try:")
         print("1. Run: npx playwright install chromium")
         print("2. On Linux: sudo npx playwright install-deps")

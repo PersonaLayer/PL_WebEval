@@ -33,7 +33,11 @@ from .data_models import (
     ExpertAnalysis, AdaptationScore, VisualComparison, LLMMetrics, HomepageResult
 )
 from .llm_client import OpenRouterClient
-from .report_utils import generate_comprehensive_report_html
+from .report_utils import (
+    generate_comprehensive_report_html,
+    generate_individual_test_html,
+    generate_index_dashboard_html
+)
 from .json_extractor import extract_first_json
 from .browser_config import BrowserConfig
 
@@ -499,7 +503,7 @@ class WebEvaluator:
                     writer.writeheader()
                     writer.writerows(rows)
         except Exception as e:
-            print(f"    ⚠️ Failed to update CSV status for website '{website}': {e}")
+            print(f"    Failed to update CSV status for website '{website}': {e}")
 
     async def llm_analyze_bot_detection(self, screenshot_data: str, html_snapshot: str, model: str = "openai/gpt-4o-mini") -> BotDetectionResult:
         messages = [
@@ -599,9 +603,9 @@ Respond in JSON format:
 
             try:
                 self.all_llm_metrics.append(metrics)
-                print(f"    ⏱️ bot_detection LLM time={metrics.response_time:.2f}s; tokens: prompt={metrics.prompt_tokens}, completion={metrics.completion_tokens}")
+                print(f"    bot_detection LLM time={metrics.response_time:.2f}s; tokens: prompt={metrics.prompt_tokens}, completion={metrics.completion_tokens}")
             except Exception as _me:
-                print(f"    ⚠️ Failed to record bot_detection metrics: {_me}")
+                print(f"    Failed to record bot_detection metrics: {_me}")
 
             return BotDetectionResult(
                 is_bot_detected=parsed.get('is_bot_detected', False),
@@ -630,7 +634,7 @@ Respond in JSON format:
                 self.all_llm_metrics.append(error_metric)
             except Exception:
                 pass
-            print(f"    ⏱️ bot_detection error LLM time={elapsed:.2f}s; returning fallback result")
+            print(f"    bot_detection error LLM time={elapsed:.2f}s; returning fallback result")
             return BotDetectionResult(
                 is_bot_detected=False, confidence_score=0.0, detection_type='error',
                 recommended_action='Analysis failed',
@@ -646,14 +650,14 @@ Respond in JSON format:
         if not bot_result.is_bot_detected:
             return True
 
-        print(f"    🤖 Bot detection found: {bot_result.detection_type} (confidence: {bot_result.confidence_score:.2f})")
-        print(f"    📋 Recommended action: {bot_result.recommended_action}")
-        print(f"    🧠 LLM reasoning: {bot_result.llm_reasoning[:100]}...")
+        print(f"    Bot detection found: {bot_result.detection_type} (confidence: {bot_result.confidence_score:.2f})")
+        print(f"    Recommended action: {bot_result.recommended_action}")
+        print(f"    LLM reasoning: {bot_result.llm_reasoning[:100]}...")
 
         if bot_result.click_coordinates:
             try:
                 x, y = bot_result.click_coordinates
-                print(f"    🖱️ Attempting to click at coordinates ({x}, {y})")
+                print(f"    Attempting to click at coordinates ({x}, {y})")
                 await self.session.call_tool("browser_click", {"coordinate": f"{x},{y}"})
                 await self.session.call_tool("browser_wait_for", {"time": 3})
 
@@ -671,15 +675,15 @@ Respond in JSON format:
                     pass
 
                 if not new_bot_result.is_bot_detected:
-                    print("    ✅ Successfully bypassed bot detection!")
+                    print("    Successfully bypassed bot detection!")
                     return True
                 else:
-                    print(f"    ⚠️ Bot detection still present after click (Type: {new_bot_result.detection_type}, Confidence: {new_bot_result.confidence_score:.2f})")
+                    print(f"    Bot detection still present after click (Type: {new_bot_result.detection_type}, Confidence: {new_bot_result.confidence_score:.2f})")
             except Exception as e:
-                print(f"    ❌ Failed to click or re-analyze: {e}")
+                print(f"    Failed to click or re-analyze: {e}")
 
         if bot_result.alternative_strategy:
-            print(f"    💡 Alternative strategy suggested: {bot_result.alternative_strategy}")
+            print(f"    Alternative strategy suggested: {bot_result.alternative_strategy}")
             # Future: implement refresh/retry heuristics
         return False
 
@@ -734,7 +738,7 @@ Respond in JSON format:
                 except Exception:
                     pass
             except Exception as _ovr_e:
-                print(f"    ⚠️ Domain override apply failed: {_ovr_e}")
+                print(f"    Domain override apply failed: {_ovr_e}")
 
             # Try navigation with error handling
             try:
@@ -747,7 +751,7 @@ Respond in JSON format:
                     pass
                 await self.session.call_tool("browser_wait_for", {"time": 3})
             except Exception as nav_error:
-                print(f"    ⚠️ Navigation error: {nav_error}")
+                print(f"    Navigation error: {nav_error}")
                 # Continue to check what actually loaded
 
             screenshot = await self.take_screenshot()
@@ -759,9 +763,9 @@ Respond in JSON format:
             
             # If both indicators present, bot detection takes precedence (site exists but blocking us)
             if is_bot_detect and not is_error:
-                print(f"    🤖 Bot detection indicators found, will analyze with LLM...")
+                print(f"    Bot detection indicators found, will analyze with LLM...")
             elif is_error and not is_bot_detect:
-                print(f"    ❌ Network/DNS error detected (website unreachable)")
+                print(f"    Network/DNS error detected (website unreachable)")
                 # This is a true network error, not bot detection
                 error_bot_result = BotDetectionResult(
                     is_bot_detected=True,
@@ -775,7 +779,7 @@ Respond in JSON format:
                 return time.time() - start_time, True, error_bot_result
             elif is_error and is_bot_detect:
                 # Both present - likely bot detection causing the "error"
-                print(f"    ⚠️ Possible bot detection masquerading as error page, analyzing...")
+                print(f"    Possible bot detection masquerading as error page, analyzing...")
             
             # Now do the LLM analysis for bot detection
             initial_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
@@ -785,7 +789,7 @@ Respond in JSON format:
             if not initial_bot_result.is_bot_detected:
                 # LLM thinks it's fine, but double-check
                 if BrowserConfig.is_error_page(snapshot, "") and not BrowserConfig.is_bot_detection_page(snapshot, ""):
-                    print(f"    ⚠️ LLM missed network error detection, overriding...")
+                    print(f"    LLM missed network error detection, overriding...")
                     final_bot_result = BotDetectionResult(
                         is_bot_detected=True,
                         confidence_score=1.0,
@@ -797,7 +801,7 @@ Respond in JSON format:
                     )
                     bot_detected_finally = True
                 elif BrowserConfig.is_bot_detection_page(snapshot, ""):
-                    print(f"    ⚠️ LLM missed bot detection, re-analyzing...")
+                    print(f"    LLM missed bot detection, re-analyzing...")
                     # Force re-analysis with stronger prompt
                     initial_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
                     final_bot_result = initial_bot_result
@@ -805,20 +809,20 @@ Respond in JSON format:
                         success = await self.handle_bot_detection_with_llm(initial_bot_result, current_test_llm_metrics)
                         bot_detected_finally = not success
             elif initial_bot_result.is_bot_detected and initial_bot_result.confidence_score > 0.7:
-                print(f"    🤖 LLM detected bot blocking with {initial_bot_result.confidence_score:.1%} confidence")
+                print(f"    LLM detected bot blocking with {initial_bot_result.confidence_score:.1%} confidence")
                 success = await self.handle_bot_detection_with_llm(initial_bot_result, current_test_llm_metrics)
                 bot_detected_finally = not success
                 if not success:
-                    print(f"    ❌ Could not bypass bot detection for {url}")
+                    print(f"    Could not bypass bot detection for {url}")
                 else:
-                    print(f"    ✅ Bot detection handled for {url}")
+                    print(f"    Bot detection handled for {url}")
                     final_bot_result = await self.llm_analyze_bot_detection(
                         await self.take_screenshot(),
                         await self.get_page_snapshot(),
                         model
                     )
             else:
-                print(f"    ✅ LLM analysis: No significant bot detection (Confidence: {initial_bot_result.confidence_score:.1%}) for {url}")
+                print(f"    LLM analysis: No significant bot detection (Confidence: {initial_bot_result.confidence_score:.1%}) for {url}")
                 bot_detected_finally = False
             
             await self.session.call_tool("browser_wait_for", {"time": 2})
@@ -998,7 +1002,7 @@ Respond in JSON format:
                 }
             )
             try:
-                print(f"    ⏱️ metrics_analysis LLM time={llm_metric_data.response_time:.2f}s; tokens: prompt={llm_metric_data.prompt_tokens}, completion={llm_metric_data.completion_tokens}")
+                print(f"    metrics_analysis LLM time={llm_metric_data.response_time:.2f}s; tokens: prompt={llm_metric_data.prompt_tokens}, completion={llm_metric_data.completion_tokens}")
             except Exception:
                 pass
 
@@ -1096,7 +1100,7 @@ Rules:
             except Exception:
                 elapsed = 0.0
             error_metric = LLMMetrics(model=model, analysis_type="metrics_analysis", timestamp=datetime.now().isoformat(), response_time=elapsed)
-            print(f"    ⏱️ metrics_analysis error LLM time={elapsed:.2f}s; returning fallback metrics")
+            print(f"    metrics_analysis error LLM time={elapsed:.2f}s; returning fallback metrics")
             return HomepageMetrics(), error_metric
 
     async def generate_ux_adaptations(self, ux_profile: UXProfile, website: str, model: str = "openai/gpt-4o-mini", screenshot_data: Optional[str] = None, baseline_snapshot: str = "") -> Tuple[str, str, str, str, Optional[LLMMetrics]]:
@@ -1202,7 +1206,7 @@ Respond ONLY in JSON format:
                 }
             )
             try:
-                print(f"    ⏱️ ux_adaptation LLM time={metrics.response_time:.2f}s; tokens: prompt={metrics.prompt_tokens}, completion={metrics.completion_tokens}")
+                print(f"    ux_adaptation LLM time={metrics.response_time:.2f}s; tokens: prompt={metrics.prompt_tokens}, completion={metrics.completion_tokens}")
             except Exception:
                 pass
 
@@ -1235,7 +1239,7 @@ Example format:
                     analysis_type="ux_adaptation_retry", temperature=0.0
                 )
                 try:
-                    print(f"    ⏱️ ux_adaptation retry LLM time={metrics2.response_time:.2f}s; tokens: prompt={metrics2.prompt_tokens}, completion={metrics2.completion_tokens}")
+                    print(f"    ux_adaptation retry LLM time={metrics2.response_time:.2f}s; tokens: prompt={metrics2.prompt_tokens}, completion={metrics2.completion_tokens}")
                 except Exception:
                     pass
                 content2 = (response2.get('choices', [{}])[0].get('message', {}).get('content', '') or '')
@@ -1263,7 +1267,7 @@ Example format:
             except Exception:
                 elapsed = 0.0
             error_metric = LLMMetrics(model=model, analysis_type="ux_adaptation", timestamp=datetime.now().isoformat(), response_time=elapsed)
-            print(f"    ⏱️ ux_adaptation error LLM time={elapsed:.2f}s; returning fallback")
+            print(f"    ux_adaptation error LLM time={elapsed:.2f}s; returning fallback")
             return "", "", "Error generating CSS", "Error generating JS", error_metric
 
     async def apply_ux_profile(self, ux_profile: UXProfile, website: str, model: str = "openai/gpt-4o-mini", screenshot_data: Optional[str] = None, baseline_snapshot: str = "") -> Tuple[List[Dict], Optional[LLMMetrics]]:
@@ -1293,7 +1297,7 @@ Example format:
                                                        baseline_html: str, adapted_html: str, ux_profile_name: str,
                                                        model: str = "openai/gpt-4o") -> Tuple[Optional[VisualComparison], List[LLMMetrics]]:
         collected_llm_metrics: List[LLMMetrics] = []
-        print("    🔬 Generating comprehensive expert visual analysis...")
+        print("    Generating comprehensive expert visual analysis...")
         visual_analysis_messages = [
             {
                 "role": "system",
@@ -1381,7 +1385,7 @@ Respond ONLY in JSON format:
         max_retries = 3
         models_to_try = [model]
         for current_model in models_to_try:
-            print(f"    🔄 Trying visual analysis with model: {current_model}")
+            print(f"    Trying visual analysis with model: {current_model}")
             for attempt in range(max_retries):
                 try:
                     response, metrics = await self.openrouter.get_completion(
@@ -1398,14 +1402,14 @@ Respond ONLY in JSON format:
                         raw_path = self._save_raw_llm("raw_visual_comparison_response", content)
                         raise ValueError(f"Non-JSON response from model. Saved preview to {raw_path or 'N/A'}")
                     llm_analysis_json = parsed
-                    print(f"    ✅ Visual analysis successful with model: {current_model}")
+                    print(f"    Visual analysis successful with model: {current_model}")
                     break
                 except Exception as e:
                     logger.warning(f"Visual analysis attempt {attempt+1}/{max_retries} failed: {e}")
                     if attempt < max_retries - 1:
                         await asyncio.sleep(1.5 ** attempt)
                     else:
-                        print(f"    ⚠️ Model {current_model} failed after {max_retries} attempts")
+                        print(f"    Model {current_model} failed after {max_retries} attempts")
             if llm_analysis_json:
                 break
         else:
@@ -1553,12 +1557,12 @@ Respond ONLY in JSON format:
 
     async def execute_test(self, test_case: TestCase) -> HomepageResult:
         self.current_test_num += 1
-        print(f"\n🚀 Executing  WebEval Test {self.current_test_num}: {test_case.website}")
-        print(f"  🎯 UX Profile: {test_case.ux_profile or 'None'}")
+        print(f"\nExecuting  WebEval Test {self.current_test_num}: {test_case.website}")
+        print(f"  UX Profile: {test_case.ux_profile or 'None'}")
 
         gen_model = getattr(test_case, 'gen_llm_model', None) or getattr(test_case, 'generation_model', None) or test_case.llm_model
         eval_model = getattr(test_case, 'eval_llm_model', None) or getattr(test_case, 'evaluation_model', None) or test_case.llm_model
-        print(f"  🤖 LLM Models → generation: {gen_model} | evaluation: {eval_model}")
+        print(f"  LLM Models generation: {gen_model} | evaluation: {eval_model}")
 
         test_start_time = datetime.now()
         current_test_llm_metrics: List[LLMMetrics] = []
@@ -1589,14 +1593,14 @@ Respond ONLY in JSON format:
                 try:
                     await self.connect_to_playwright_mcp()
                 except Exception as e:
-                    print(f"  ⚠️ Could not establish Playwright MCP connection: {e}")
+                    print(f"  Could not establish Playwright MCP connection: {e}")
                     # Continue anyway - some tests might work without browser
 
-            print(f"  🌐 Navigating to {test_case.website}...")
+            print(f"  Navigating to {test_case.website}...")
             load_time_secs, bot_detection_was_encountered, final_bot_detection_result = await self.navigate_to_url(test_case.website, current_test_llm_metrics, eval_model)
 
             if bot_detection_was_encountered and not (final_bot_detection_result and not final_bot_detection_result.is_bot_detected):
-                print(f"  ⚠️ Bot detection blocked access or could not be bypassed: {test_case.website}")
+                print(f"  Bot detection blocked access or could not be bypassed: {test_case.website}")
                 status = "blocked"
                 error_msg = f"Bot detection: {final_bot_detection_result.detection_type if final_bot_detection_result else 'Unknown'}"
                 baseline_screenshot_b64 = await self.take_screenshot()
@@ -1610,11 +1614,11 @@ Respond ONLY in JSON format:
                 if baseline_snapshot_html:
                     final_baseline_metrics.html_size_bytes = len(baseline_snapshot_html.encode('utf-8'))
             else:
-                print("  📸 Capturing baseline state...")
+                print("  Capturing baseline state...")
                 baseline_screenshot_b64 = await self.take_screenshot()
                 baseline_snapshot_html = await self.get_page_snapshot()
 
-                print("  🔍 Analyzing baseline metrics...")
+                print("  Analyzing baseline metrics...")
                 metrics_obj, metrics_llm = await self.analyze_homepage_metrics(baseline_snapshot_html, baseline_screenshot_b64, eval_model)
                 if metrics_llm: current_test_llm_metrics.append(metrics_llm)
                 final_baseline_metrics = metrics_obj
@@ -1626,7 +1630,7 @@ Respond ONLY in JSON format:
 
                 if test_case.ux_profile and test_case.ux_profile in self.ux_profiles:
                     active_ux_profile = self.ux_profiles[test_case.ux_profile]
-                    print(f"  🎨 Applying UX profile: {active_ux_profile.name}")
+                    print(f"  Applying UX profile: {active_ux_profile.name}")
 
                     applied_adaptations, adaptation_llm_metrics = await self.apply_ux_profile(
                         active_ux_profile, test_case.website, gen_model, baseline_screenshot_b64, baseline_snapshot_html
@@ -1637,11 +1641,11 @@ Respond ONLY in JSON format:
                     if applied_adaptations:
                         await self.session.call_tool("browser_wait_for", {"time": 3})
 
-                        print("  📸 Capturing adapted state...")
+                        print("  Capturing adapted state...")
                         adapted_screenshot_b64 = await self.take_screenshot()
                         adapted_snapshot_html = await self.get_page_snapshot()
 
-                        print("  🔍 Analyzing adapted metrics...")
+                        print("  Analyzing adapted metrics...")
                         adapted_metrics_obj, adapted_metrics_llm = await self.analyze_homepage_metrics(adapted_snapshot_html, adapted_screenshot_b64, eval_model)
                         if adapted_metrics_llm: current_test_llm_metrics.append(adapted_metrics_llm)
                         final_adapted_metrics = adapted_metrics_obj
@@ -1651,7 +1655,7 @@ Respond ONLY in JSON format:
                             final_adapted_metrics.html_size_bytes = len(adapted_snapshot_html.encode('utf-8'))
 
                         if baseline_screenshot_b64 and adapted_screenshot_b64:
-                            print("  🔬 Generating comprehensive visual comparison analysis...")
+                            print("  Generating comprehensive visual comparison analysis...")
                             vis_comp_obj, vis_comp_llms = await self.generate_comprehensive_visual_comparison(
                                 baseline_screenshot_b64, adapted_screenshot_b64,
                                 baseline_snapshot_html, adapted_snapshot_html,
@@ -1662,11 +1666,11 @@ Respond ONLY in JSON format:
                 status = "success"
 
         except ConnectionError as ce:
-            print(f"  ❌ Test {self.current_test_num} failed due to connection error: {ce}")
+            print(f"  Test {self.current_test_num} failed due to connection error: {ce}")
             error_msg = f"ConnectionError: {ce}"
             status = "error"
         except Exception as e:
-            print(f"  ❌ Test {self.current_test_num} failed with unexpected error: {e}")
+            print(f"  Test {self.current_test_num} failed with unexpected error: {e}")
             import traceback; traceback.print_exc()
             error_msg = f"Unexpected error: {type(e).__name__} - {e}"
             status = "error"
@@ -1718,15 +1722,15 @@ Respond ONLY in JSON format:
         self.all_llm_metrics.extend(current_test_llm_metrics)
 
         if status == "success":
-            print(f"  ✅ Test {self.current_test_num} completed successfully in {execution_time_secs:.2f}s")
+            print(f"  Test {self.current_test_num} completed successfully in {execution_time_secs:.2f}s")
             if final_visual_comparison and final_visual_comparison.adaptation_score:
-                print(f"    ⭐ Adaptation Score: {final_visual_comparison.adaptation_score.score}/2")
+                print(f"    Adaptation Score: {final_visual_comparison.adaptation_score.score}/2")
                 try:
-                    print(f"    📈 WCAG Compliance (adapted): {final_visual_comparison.adaptation_score.wcag_compliance_score:.1f}%")
+                    print(f"    WCAG Compliance (adapted): {final_visual_comparison.adaptation_score.wcag_compliance_score:.1f}%")
                 except Exception:
                     pass
         else:
-            print(f"  ⚠️ Test {self.current_test_num} finished with status={status} in {execution_time_secs:.2f}s")
+            print(f"  Test {self.current_test_num} finished with status={status} in {execution_time_secs:.2f}s")
             if error_msg:
                 print(f"    Error: {error_msg}")
 
@@ -1754,7 +1758,7 @@ Respond ONLY in JSON format:
                 await asyncio.sleep(0.2)
                 await self.execute_test(tc)
             except Exception as e:
-                print(f"❌ Unhandled error during test {idx} ({tc.website}): {e}")
+                print(f"Unhandled error during test {idx} ({tc.website}): {e}")
             finally:
                 # Small pacing between tests to avoid rate/bot triggers
                 await asyncio.sleep(0.5)
@@ -1763,67 +1767,35 @@ Respond ONLY in JSON format:
 
     def save_overall_results(self) -> None:
         """
-        Persist aggregate outputs:
-        - overall_results.json: full dataclass dump
-        - overall_results.csv: summary table
-        - overall_report.html: rich HTML report via report_utils
+        Create an index HTML dashboard with links to individual test reports
         """
         try:
             self.output_dir.mkdir(parents=True, exist_ok=True)
         except Exception:
             pass
 
-        # JSON aggregate
-        try:
-            out_json = self.output_dir / "overall_results.json"
-            serializable = [asdict(r) for r in self.results]
-            with open(out_json, "w", encoding="utf-8") as f:
-                json.dump(serializable, f, indent=2, default=str)
-            print(f"📦 Saved overall JSON: {out_json}")
-        except Exception as e:
-            print(f"❌ Failed to save overall JSON: {e}")
+        # Create individual HTML reports for each test
+        print("Generating individual test HTML reports...")
+        for result in self.results:
+            try:
+                test_dir_name = f"{result.test_case.website.split('://', 1)[-1].strip('/').replace('/', '_')}_{getattr(result.test_case, 'case_id', f'TC_{self.results.index(result)+1:04d}')}"
+                test_dir = self.output_dir / test_dir_name
+                if test_dir.exists():
+                    # Generate individual test HTML report
+                    individual_html = generate_individual_test_html(result)
+                    with open(test_dir / "test_report.html", 'w', encoding='utf-8') as f:
+                        f.write(individual_html)
+            except Exception as e:
+                print(f"Failed to generate individual HTML for test {result.test_case.website}: {e}")
 
-        # CSV aggregate
+        # Create main index HTML dashboard
         try:
-            out_csv = self.output_dir / "overall_results.csv"
-            fieldnames = [
-                "website", "status", "execution_time", "ux_profile",
-                "baseline_accessibility", "adapted_accessibility",
-                "bot_detection_type", "error_message",
-                "total_llm_tokens"
-            ]
-            with open(out_csv, "w", newline="", encoding="utf-8") as f:
-                writer = csv.DictWriter(f, fieldnames=fieldnames)
-                writer.writeheader()
-                for r in self.results:
-                    total_tokens = sum(m.total_tokens for m in (r.llm_metrics or []))
-                    row = {
-                        "website": r.test_case.website,
-                        "status": r.status,
-                        "execution_time": f"{r.execution_time:.2f}",
-                        "ux_profile": r.test_case.ux_profile or "",
-                        "baseline_accessibility": getattr(r.baseline_metrics, "accessibility_score", 0.0) if r.baseline_metrics else "",
-                        "adapted_accessibility": getattr(r.adapted_metrics, "accessibility_score", "") if r.adapted_metrics else "",
-                        "bot_detection_type": (r.bot_detection_result.detection_type if r.bot_detection_result else ""),
-                        "error_message": r.error_message or "",
-                        "total_llm_tokens": total_tokens,
-                    }
-                    writer.writerow(row)
-            print(f"📄 Saved overall CSV: {out_csv}")
+            index_html = generate_index_dashboard_html(self.results, self.output_dir)
+            with open(self.output_dir / "index.html", 'w', encoding='utf-8') as f:
+                f.write(index_html)
+            print(f"Created index dashboard: {self.output_dir / 'index.html'}")
         except Exception as e:
-            print(f"❌ Failed to save overall CSV: {e}")
-
-        # HTML report
-        try:
-            out_html = self.output_dir / "overall_report.html"
-            # Include statistical figures/tables if present
-            stats_dir = self.output_dir / "statistical_analysis"
-            html = generate_comprehensive_report_html(self.results, stats_dir if stats_dir.exists() else None)
-            with open(out_html, "w", encoding="utf-8") as f:
-                f.write(html)
-            print(f"🖼️ Saved overall HTML report: {out_html}")
-        except Exception as e:
-            print(f"❌ Failed to save overall HTML report: {e}")
+            print(f"Failed to create index dashboard: {e}")
 
         # Statistical CSVs for paper-ready aggregation
         try:
@@ -1889,6 +1861,6 @@ Respond ONLY in JSON format:
                     mean_delta = (d["sum_delta"] / d["count"]) if d["count"] else 0.0
                     w.writerow([prof, d["count"], f"{mean_delta:.3f}"])
 
-            print(f"📊 Saved statistical CSVs in {self.output_dir}")
+            print(f"Saved statistical CSVs in {self.output_dir}")
         except Exception as e:
-            print(f"❌ Failed to save statistical CSVs: {e}")
+            print(f"Failed to save statistical CSVs: {e}")

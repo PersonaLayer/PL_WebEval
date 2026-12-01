@@ -1,5 +1,5 @@
 """
-Enhanced browser configuration for PL_WebEval with maximum compatibility and anti-bot detection.
+Browser configuration for PL_WebEval with maximum compatibility and anti-bot detection.
 Handles various browser options, stealth techniques, and error detection strategies.
 """
 
