@@ -60,7 +60,7 @@ python run_evaluation.py --testcases data/test_cases.csv --output results/my_run
 | `--no-resume` | Ignore saved progress and run every test case again. |
 | `--analyze-only DIR` | Only rebuild `analysis_output/` for an existing run folder. This needs the optional packages listed under Output. |
 
-`data/test_cases.csv` holds 675 test cases (45 personas, 5 websites, 3 models), and each test makes several model calls with screenshots. For a first run, `python scripts/generate_test_csvs.py` writes `data/smoketest_sites.csv`, which has five test cases, one on each website.
+`data/test_cases.csv` is a small example: three test cases on `https://example.com`, the Low Vision persona with each of the three models used in the study. Each test makes several model calls with screenshots, so keep runs small. `python scripts/generate_test_csvs.py` writes `data/smoketest_sites.csv` (one test case per website) and `data/test_cases_full_suite.csv` (every persona with every model, 135 test cases per website) for the websites listed at the top of the script, by default only `https://example.com`.
 
 ```bash
 python scripts/generate_test_csvs.py
@@ -69,19 +69,25 @@ python run_evaluation.py --testcases data/smoketest_sites.csv --output results/s
 
 Progress is saved in `.test_state.json` inside the run folder. Running the same command again skips completed test cases and retries failed ones. If the websites, personas or models in the test-case file change, the saved progress is discarded and the run starts over.
 
-If every test ends with status `blocked` and the error `Bot detection: Unknown`, no browser session was started. Check that `mcp` is installed and that `pl-webeval-setup-mcp` finished without errors. If the output says that a browser is not found or not installed, install it or change `PLAYWRIGHT_BROWSER`.
+If every test ends with status `blocked` and the error `No browser session (Playwright MCP is not connected); the page was not opened`, no browser session was started. Check that `mcp` is installed and that `pl-webeval-setup-mcp` finished without errors. If the output says that a browser is not found or not installed, install it or change `PLAYWRIGHT_BROWSER`.
 
-The browser setup changes the user agent and hides common signs of automation. Only test sites that allow automated access.
+### Browser session and bot checks
+
+PL_WebEval opens each page in a standard browser session started by the bundled Playwright MCP server, with the browser's own user agent and default headers. It does not change the user agent, add headers or run scripts to hide automation. One upstream setting remains: like Playwright MCP 0.0.26, the bundled server starts Chromium-based browsers, including the default Edge, in Playwright's assistant mode, in which `navigator.webdriver` is `false` (see `src/pl_webeval/playwright-mcp-main/src/config.ts`). This setting has not changed since the server was added in September 2025.
+
+The model in the `LLM` column classifies each loaded page. If it classifies the page as a bot check, such as a CAPTCHA, a "checking your browser" page or an access-denied page, with a confidence above 0.7, or does so on a second classification when the page text contains typical bot-check phrases, the test is marked `blocked` with an error message that says so and is skipped: nothing is scored or adapted, and the run moves on to the next test case. A screenshot and snapshot of the page are kept in the test's folder, and later test cases for that website in the same run are recorded as `blocked` without loading the page again. Pages that cannot be reached because of a network or DNS error are also marked `blocked`. Any other page is evaluated normally, also when the model cannot classify it.
+
+Only test websites that you own or whose terms of use allow automated access, and keep runs small.
 
 ### Test-case format
 
 ```csv
 Website,Task Goal,Task Steps,Success Criteria,LLM,Gen LLM,Ux Profile,TestCaseID,Status
-https://www.kurly.com,Evaluate homepage UX and accessibility,Load homepage; analyze baseline; apply UX adaptation; analyze adapted,Page loads and analysis completes,google/gemini-2.5-flash,google/gemini-2.5-flash,Low Vision,TC_00451,
+https://example.com,Evaluate homepage UX and accessibility,Load homepage; analyze baseline; apply UX adaptation; analyze adapted,Page loads and analysis completes,google/gemini-2.5-flash,google/gemini-2.5-flash,Low Vision,TC_00002,
 ```
 
 - `Website` is the page that is opened.
-- `Gen LLM` is the OpenRouter model that writes the adaptation. `LLM` is the model that checks for bot protection, scores the pages and compares the screenshots. If `Gen LLM` is empty, `LLM` does both.
+- `Gen LLM` is the OpenRouter model that writes the adaptation. `LLM` is the model that checks whether the page is a bot check, scores the pages and compares the screenshots. If `Gen LLM` is empty, `LLM` does both.
 - `Ux Profile` must match a `Profile Name` in `data/ux_profiles.csv`, which lists the 45 personas. If it does not match, the page is scored but not adapted.
 - `TestCaseID` becomes part of the test's output folder name.
 - `Task Goal`, `Task Steps`, `Success Criteria` and `Status` are not used by the evaluation.
@@ -91,8 +97,8 @@ https://www.kurly.com,Evaluate homepage UX and accessibility,Load homepage; anal
 ```
 results/my_run/
   .test_state.json                   progress, used to resume
-  website_https_www_kurly_com/       one folder per website
-    www.kurly.com_TC_00451/          one folder per test case
+  website_https_example_com/         one folder per website
+    example.com_TC_00002/            one folder per test case
       baseline_screenshot.png
       baseline_snapshot.html
       adapted_screenshot_Low_Vision.png
@@ -111,7 +117,7 @@ pip install matplotlib pandas numpy seaborn pillow   # optional
 To merge the per-test files of one website folder into `overall_results.json` and `overall_results.csv`, run the two scripts below.
 
 ```bash
-python scripts/combine_comprehensive.py --input results/my_run/website_https_www_kurly_com
+python scripts/combine_comprehensive.py --input results/my_run/website_https_example_com
 python scripts/create_overall_results_csv.py --rundir results/my_run
 ```
 
@@ -123,7 +129,7 @@ The scores come from the model in the `LLM` column, which judges the screenshots
 
 ## Study data
 
-`study_data/` holds the benchmark results of the PersonaLayer study (270 scenarios, November 2025), as used in Chapter 3 of the dissertation. See `study_data/README.md` for the columns and how the five scenarios without valid adapted metrics are recorded. The expert ratings are available from the authors on reasonable request.
+`study_data/` holds the benchmark results of the PersonaLayer study (270 scenarios, November 2025), as used in Chapter 3 of the dissertation. These results were produced with an earlier version of this code (see the git history up to commit 07920fc). Since then the tool no longer scrolls a page by 300 pixels after loading it, records a page that the model classifies as a bot check as blocked at once (the earlier code could wait 3 seconds, classify the page again and continue the test if the check had cleared), and ships a three-case example instead of the earlier 675-case test file, so a new run can differ from the published results beyond the normal variation between model calls. See `study_data/README.md` for the columns and how the five scenarios without valid adapted metrics are recorded. The expert ratings are available from the authors on reasonable request.
 
 ## Citation
 

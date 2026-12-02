@@ -4,7 +4,6 @@ import json
 import csv
 import os
 import time
-import random
 import logging
 from datetime import datetime
 from typing import Dict, List, Optional, Tuple
@@ -99,11 +98,18 @@ except Exception:
 class WebEvaluator:
     """
     PL-WebEval core. Generalized page evaluator orchestrating:
-    - Playwright MCP navigation
-    - LLM-based bot detection and visual/metrics analysis
+    - Playwright MCP navigation in a standard browser session
+    - Bot-check detection (a test that meets a bot check is recorded as 'blocked' and skipped)
+    - LLM-based visual/metrics analysis
     - Persona-conditioned CSS/JS adaptations
     - Artifact and report generation
     """
+
+    # Recorded on a test that meets a bot check. The tool never tries to get past one.
+    BLOCKED_ACTION_NOTE = (
+        "Recorded as blocked and skipped. PL_WebEval does not try to get past bot checks; "
+        "test only sites you own or whose terms allow automated access."
+    )
 
     def __init__(self, openrouter_api_key: str, output_dir: Path):
         if not OpenRouterClient:
@@ -119,10 +125,12 @@ class WebEvaluator:
         self.all_llm_metrics: List[LLMMetrics] = []
         self.ux_profiles: Dict[str, UXProfile] = self.load_ux_profiles()
 
-        # Use enhanced browser configuration
+        # Page classification helpers (network error pages and bot-check pages)
         self.browser_config = BrowserConfig()
         self.csv_path: Optional[Path] = None
         self.csv_row_map: Dict[str, List[int]] = {}
+        # Websites that showed a bot check in this run; later tests on them are not loaded again
+        self.bot_checked_sites: Dict[str, BotDetectionResult] = {}
 
     def load_ux_profiles(self) -> Dict[str, UXProfile]:
         print("Loading UX profiles from CSV...")
@@ -251,7 +259,8 @@ class WebEvaluator:
 
         # Build MCP CLI arguments using only supported flags.
         # Do NOT pass raw Chromium flags here — the MCP CLI will exit if it sees unknown args.
-        # Default to headed browser (more human-like, reduces bot detection like on coupang.com)
+        # No --user-agent flag: the browser keeps its own user agent.
+        # Headless by default; set PLAYWRIGHT_HEADLESS=false to watch the browser.
         use_headless = os.getenv("PLAYWRIGHT_HEADLESS", "true").lower() == "true"
 
         # Prefer browser choice from env, then try sensible fallbacks on Windows
@@ -320,50 +329,9 @@ class WebEvaluator:
                 print(f"  - {err}")
             return
 
-        # Set random user agent for bot evasion
-        user_agent = BrowserConfig.get_random_user_agent()
-        try:
-            await self.session.call_tool("browser_set_user_agent", {"userAgent": user_agent})
-            print(f"Set user agent: {user_agent[:50]}...")
-        except Exception as e:
-            print(f"Could not set user agent: {e}, continuing...")
-        
-        # Inject stealth scripts to avoid detection
-        print("Injecting stealth scripts for bot evasion...")
-        stealth_scripts = BrowserConfig.get_stealth_scripts()
-        for script in stealth_scripts:
-            try:
-                await self.session.call_tool("browser_inject_js", {"javascript": script})
-            except Exception as e:
-                logger.debug(f"Could not inject stealth script: {e}")
-        
-        # Set additional browser preferences for compatibility
-        try:
-            # Set extra HTTP headers
-            headers = BrowserConfig.get_stealth_headers()
-            await self.session.call_tool("browser_set_extra_headers", {"headers": headers})
-        except:
-            pass
-        
-        try:
-            # Enable JavaScript (crucial for many sites)
-            await self.session.call_tool("browser_enable_javascript", {"enabled": True})
-        except:
-            pass
-        
-        try:
-            # Accept cookies automatically
-            await self.session.call_tool("browser_accept_cookies", {"accept": True})
-        except:
-            pass
-        
-        try:
-            # Set viewport to common desktop size
-            await self.session.call_tool("browser_set_viewport", {"width": 1920, "height": 1080})
-        except:
-            pass
-            
-        print("Connected to Playwright MCP server with maximum stealth and compatibility")
+        # Standard browser session: the browser's own user agent and default headers,
+        # no injected scripts. The 1920x1080 viewport is set by --viewport-size above.
+        print("Connected to Playwright MCP server (standard browser session)")
 
     async def disconnect(self):
         if self.session:
@@ -413,7 +381,9 @@ class WebEvaluator:
         if not self.session:
             return ""
         max_retries = 3
-        full_page_pref = (os.getenv("PLAYWRIGHT_FULLPAGE", "false").lower() == "true")
+        # Full-page screenshots unless PLAYWRIGHT_FULLPAGE=false. (Earlier versions set this
+        # default inside navigate_to_url; the effective default is unchanged.)
+        full_page_pref = (os.getenv("PLAYWRIGHT_FULLPAGE", "true").lower() == "true")
         for attempt in range(max_retries):
             try:
                 # Try full-page first if requested; fall back to viewport if unsupported
@@ -506,18 +476,18 @@ class WebEvaluator:
             print(f"    Failed to update CSV status for website '{website}': {e}")
 
     async def llm_analyze_bot_detection(self, screenshot_data: str, html_snapshot: str, model: str = "openai/gpt-4o-mini") -> BotDetectionResult:
+        """Ask the model whether the loaded page is a bot check. Classification only."""
         messages = [
             {
                 "role": "system",
                 "content": """You are an expert web automation specialist analyzing pages for bot detection mechanisms.
 
-Provide detailed analysis including your reasoning process, technical observations, and strategic recommendations.
+Provide detailed analysis including your reasoning process and technical observations.
 
 Analyze the provided screenshot and HTML to determine:
 1. Is this a bot detection/blocking page?
 2. What type of blocking mechanism is present?
-3. Where should the automation click to proceed?
-4. Detailed reasoning for your analysis
+3. Detailed reasoning for your analysis
 
 Common bot detection patterns:
 - CAPTCHA challenges (reCAPTCHA, hCaptcha, etc.)
@@ -528,14 +498,13 @@ Common bot detection patterns:
 - JavaScript challenges
 - Browser fingerprinting checks
 
+Only classify the page. Do not suggest how to get past a check: a page that is a bot check is recorded as blocked and the test is skipped.
+
 Respond in JSON format:
 {
     "is_bot_detected": true/false,
     "confidence_score": 0.0-1.0,
     "detection_type": "captcha|cloudflare|access_denied|verification|rate_limit|js_challenge|fingerprint|none",
-    "recommended_action": "Detailed description of what to do",
-    "click_coordinates": [x, y] or null,
-    "alternative_strategy": "Alternative approach if clicking fails",
     "llm_reasoning": "Detailed step-by-step reasoning for the analysis",
     "technical_observations": "Technical details observed in HTML/visual elements",
     "confidence_factors": "What factors contributed to the confidence score"
@@ -574,14 +543,6 @@ Respond in JSON format:
                                 "is_bot_detected": {"type": "boolean"},
                                 "confidence_score": {"type": "number"},
                                 "detection_type": {"type": "string"},
-                                "recommended_action": {"type": "string"},
-                                "click_coordinates": {
-                                    "type": ["array", "null"],
-                                    "items": {"type": "number"},
-                                    "minItems": 2,
-                                    "maxItems": 2
-                                },
-                                "alternative_strategy": {"type": "string"},
                                 "llm_reasoning": {"type": "string"},
                                 "technical_observations": {"type": "string"},
                                 "confidence_factors": {"type": "string"}
@@ -597,10 +558,6 @@ Respond in JSON format:
                 raw_path = self._save_raw_llm("raw_bot_detection_response", content)
                 raise ValueError(f"Non-JSON response from model. Saved preview to {raw_path or 'N/A'}")
 
-            click_coords = None
-            if parsed.get('click_coordinates') and isinstance(parsed['click_coordinates'], list) and len(parsed['click_coordinates']) == 2:
-                click_coords = tuple(map(int, parsed['click_coordinates']))
-
             try:
                 self.all_llm_metrics.append(metrics)
                 print(f"    bot_detection LLM time={metrics.response_time:.2f}s; tokens: prompt={metrics.prompt_tokens}, completion={metrics.completion_tokens}")
@@ -611,9 +568,8 @@ Respond in JSON format:
                 is_bot_detected=parsed.get('is_bot_detected', False),
                 confidence_score=float(parsed.get('confidence_score', 0.0)),
                 detection_type=str(parsed.get('detection_type', 'none')),
-                recommended_action=str(parsed.get('recommended_action', '')),
-                click_coordinates=click_coords,
-                alternative_strategy=str(parsed.get('alternative_strategy', '')),
+                # Filled in by navigate_to_url once it decides whether the test is blocked
+                recommended_action="",
                 llm_reasoning=str(parsed.get('llm_reasoning', '')),
                 technical_observations=str(parsed.get('technical_observations', '')),
                 confidence_factors=str(parsed.get('confidence_factors', '')),
@@ -644,126 +600,44 @@ Respond in JSON format:
                 analysis_timestamp=error_metric.timestamp
             )
 
-    async def handle_bot_detection_with_llm(self, bot_result: BotDetectionResult, current_test_llm_metrics: List[LLMMetrics]) -> bool:
-        if not self.session:
-            return False
-        if not bot_result.is_bot_detected:
-            return True
+    async def navigate_to_url(self, url: str, model: str = "openai/gpt-4o-mini") -> Tuple[float, bool, Optional[BotDetectionResult]]:
+        """
+        Open the page in the standard browser session and classify what loaded.
 
-        print(f"    Bot detection found: {bot_result.detection_type} (confidence: {bot_result.confidence_score:.2f})")
-        print(f"    Recommended action: {bot_result.recommended_action}")
-        print(f"    LLM reasoning: {bot_result.llm_reasoning[:100]}...")
-
-        if bot_result.click_coordinates:
-            try:
-                x, y = bot_result.click_coordinates
-                print(f"    Attempting to click at coordinates ({x}, {y})")
-                await self.session.call_tool("browser_click", {"coordinate": f"{x},{y}"})
-                await self.session.call_tool("browser_wait_for", {"time": 3})
-
-                new_screenshot = await self.take_screenshot()
-                new_snapshot = await self.get_page_snapshot()
-                # Need to pass model parameter - get it from the first bot detection metric
-                model_for_reanalysis = next((m.model for m in current_test_llm_metrics if m.analysis_type == "bot_detection"), "openai/gpt-4o-mini")
-                new_bot_result = await self.llm_analyze_bot_detection(new_screenshot, new_snapshot, model_for_reanalysis)
-
-                # Attach the matching metrics entry (best-effort)
-                try:
-                    matched = next(m for m in self.all_llm_metrics if m.analysis_type == "bot_detection" and m.timestamp == new_bot_result.analysis_timestamp)
-                    current_test_llm_metrics.append(matched)
-                except Exception:
-                    pass
-
-                if not new_bot_result.is_bot_detected:
-                    print("    Successfully bypassed bot detection!")
-                    return True
-                else:
-                    print(f"    Bot detection still present after click (Type: {new_bot_result.detection_type}, Confidence: {new_bot_result.confidence_score:.2f})")
-            except Exception as e:
-                print(f"    Failed to click or re-analyze: {e}")
-
-        if bot_result.alternative_strategy:
-            print(f"    Alternative strategy suggested: {bot_result.alternative_strategy}")
-            # Future: implement refresh/retry heuristics
-        return False
-
-    async def navigate_to_url(self, url: str, current_test_llm_metrics: List[LLMMetrics], model: str = "openai/gpt-4o-mini") -> Tuple[float, bool, Optional[BotDetectionResult]]:
+        Returns (load_time, blocked, result). 'blocked' is True when the page cannot be
+        evaluated: no browser session, a network or navigation error, or a bot check.
+        A bot check is only detected and recorded; the tool makes no attempt to get past it.
+        The classification calls are recorded in self.all_llm_metrics (the run's model
+        statistics), not in the test's own LLM metrics.
+        """
         if not self.session:
             return 0.0, True, None
         start_time = time.time()
-        bot_detected_finally = False
+        blocked = False
         final_bot_result = None
         try:
-            await asyncio.sleep(random.uniform(0.5, 1.5))
+            # Short fixed pause before each page load, to keep the request rate low
+            await asyncio.sleep(1.0)
             print(f"    Navigating to: {url}")
-
-            # Apply domain-specific stealth overrides (e.g., coupang.com)
-            try:
-                overrides = BrowserConfig.get_domain_overrides(url)
-                if overrides:
-                    ua = overrides.get("user_agent")
-                    if ua:
-                        await self.session.call_tool("browser_set_user_agent", {"userAgent": ua})
-                        print(f"    Applied domain UA override")
-                    headers = overrides.get("headers")
-                    if headers:
-                        await self.session.call_tool("browser_set_extra_headers", {"headers": headers})
-                        print(f"    Applied domain header overrides")
-                    viewport = overrides.get("viewport")
-                    if viewport and isinstance(viewport, dict):
-                        vw = int(viewport.get("width", 1920)); vh = int(viewport.get("height", 1080))
-                        await self.session.call_tool("browser_set_viewport", {"width": vw, "height": vh})
-                        print(f"    Applied viewport override: {vw}x{vh}")
-                    # Inject locale/timezone spoofing JS if provided
-                    for js in (overrides.get("js_snippets") or []):
-                        try:
-                            await self.session.call_tool("browser_inject_js", {"javascript": js})
-                        except Exception:
-                            pass
-                    # Short human-like delay
-                    await self.session.call_tool("browser_wait_for", {"time": 1})
-
-                # Domain-specific URL rewrite for mobile preference (e.g., Coupang prefers mobile site)
-                try:
-                    import re as _re
-                    # If using coupang.com desktop, prefer mobile subdomain for better compatibility
-                    if "coupang.com" in url and "m.coupang.com" not in url:
-                        new_url = _re.sub(r"://(www\\.)?coupang\\.com", "://m.coupang.com", url)
-                        if new_url != url:
-                            print(f"    Rewriting to mobile domain for Coupang: {new_url}")
-                            url = new_url
-
-                    # Prefer full-page screenshots on aggressive bot sites by default (can be overridden via env)
-                    os.environ["PLAYWRIGHT_FULLPAGE"] = os.getenv("PLAYWRIGHT_FULLPAGE", "true")
-                except Exception:
-                    pass
-            except Exception as _ovr_e:
-                print(f"    Domain override apply failed: {_ovr_e}")
 
             # Try navigation with error handling
             try:
                 await self.session.call_tool("browser_navigate", {"url": url})
-                # Humanization: allow JS verification pages to settle, do small scroll to look human
-                await self.session.call_tool("browser_wait_for", {"time": 4})
-                try:
-                    await self.session.call_tool("browser_inject_js", {"javascript": "try{window.scrollBy({top: 300, behavior:'smooth'});}catch(e){}"})
-                except Exception:
-                    pass
-                await self.session.call_tool("browser_wait_for", {"time": 3})
+                # Give the page time to finish loading dynamic content
+                await self.session.call_tool("browser_wait_for", {"time": 7})
             except Exception as nav_error:
                 print(f"    Navigation error: {nav_error}")
                 # Continue to check what actually loaded
 
             screenshot = await self.take_screenshot()
             snapshot = await self.get_page_snapshot()
-            
-            # First differentiate between error pages and bot detection
+
+            # First differentiate between error pages and bot-check pages
             is_error = BrowserConfig.is_error_page(snapshot, "")
             is_bot_detect = BrowserConfig.is_bot_detection_page(snapshot, "")
-            
-            # If both indicators present, bot detection takes precedence (site exists but blocking us)
+
             if is_bot_detect and not is_error:
-                print(f"    Bot detection indicators found, will analyze with LLM...")
+                print(f"    Bot-check indicators found, asking the model to classify the page...")
             elif is_error and not is_bot_detect:
                 print(f"    Network/DNS error detected (website unreachable)")
                 # This is a true network error, not bot detection
@@ -778,57 +652,31 @@ Respond in JSON format:
                 )
                 return time.time() - start_time, True, error_bot_result
             elif is_error and is_bot_detect:
-                # Both present - likely bot detection causing the "error"
-                print(f"    Possible bot detection masquerading as error page, analyzing...")
-            
-            # Now do the LLM analysis for bot detection
-            initial_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
-            final_bot_result = initial_bot_result
-            
-            # Cross-check LLM results with our detection
-            if not initial_bot_result.is_bot_detected:
-                # LLM thinks it's fine, but double-check
-                if BrowserConfig.is_error_page(snapshot, "") and not BrowserConfig.is_bot_detection_page(snapshot, ""):
-                    print(f"    LLM missed network error detection, overriding...")
-                    final_bot_result = BotDetectionResult(
-                        is_bot_detected=True,
-                        confidence_score=1.0,
-                        detection_type="unreachable_website",
-                        recommended_action="Website unreachable (network/DNS error)",
-                        llm_reasoning="Network error indicators found despite LLM analysis",
-                        technical_observations=snapshot[:500],
-                        analysis_timestamp=datetime.now().isoformat()
-                    )
-                    bot_detected_finally = True
-                elif BrowserConfig.is_bot_detection_page(snapshot, ""):
-                    print(f"    LLM missed bot detection, re-analyzing...")
-                    # Force re-analysis with stronger prompt
-                    initial_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
-                    final_bot_result = initial_bot_result
-                    if initial_bot_result.is_bot_detected:
-                        success = await self.handle_bot_detection_with_llm(initial_bot_result, current_test_llm_metrics)
-                        bot_detected_finally = not success
-            elif initial_bot_result.is_bot_detected and initial_bot_result.confidence_score > 0.7:
-                print(f"    LLM detected bot blocking with {initial_bot_result.confidence_score:.1%} confidence")
-                success = await self.handle_bot_detection_with_llm(initial_bot_result, current_test_llm_metrics)
-                bot_detected_finally = not success
-                if not success:
-                    print(f"    Could not bypass bot detection for {url}")
-                else:
-                    print(f"    Bot detection handled for {url}")
-                    final_bot_result = await self.llm_analyze_bot_detection(
-                        await self.take_screenshot(),
-                        await self.get_page_snapshot(),
-                        model
-                    )
+                # Both present - likely a bot check shown as an error page
+                print(f"    Possible bot check shown as an error page, asking the model to classify the page...")
+
+            # Classify the page with the model (detection only)
+            final_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
+
+            if not final_bot_result.is_bot_detected and is_bot_detect:
+                # Page text suggests a bot check but the model disagrees: classify once more
+                print(f"    Model found no bot check despite bot-check indicators, classifying again...")
+                final_bot_result = await self.llm_analyze_bot_detection(screenshot, snapshot, model)
+                blocked = bool(final_bot_result.is_bot_detected)
+            elif final_bot_result.is_bot_detected and final_bot_result.confidence_score > 0.7:
+                blocked = True
             else:
-                print(f"    LLM analysis: No significant bot detection (Confidence: {initial_bot_result.confidence_score:.1%}) for {url}")
-                bot_detected_finally = False
-            
+                print(f"    LLM analysis: No significant bot detection (Confidence: {final_bot_result.confidence_score:.1%}) for {url}")
+
+            if blocked:
+                print(f"    Bot check detected ({final_bot_result.detection_type}, confidence {final_bot_result.confidence_score:.1%}) on {url}; test will be marked as blocked and skipped")
+                final_bot_result.recommended_action = self.BLOCKED_ACTION_NOTE
+                return time.time() - start_time, True, final_bot_result
+
             await self.session.call_tool("browser_wait_for", {"time": 2})
             load_time = time.time() - start_time
-            return load_time, bot_detected_finally, final_bot_result
-            
+            return load_time, False, final_bot_result
+
         except Exception as e:
             print(f"    Navigation to {url} failed: {e}")
             load_time = time.time() - start_time
@@ -842,6 +690,19 @@ Respond in JSON format:
                 analysis_timestamp=datetime.now().isoformat()
             )
             return load_time, True, error_bot_result
+
+    @staticmethod
+    def _blocked_message(bot_result: Optional[BotDetectionResult]) -> str:
+        """Clear, one-line reason for a test recorded as 'blocked'."""
+        if bot_result is None:
+            return "No browser session (Playwright MCP is not connected); the page was not opened"
+        kind = bot_result.detection_type or "unknown"
+        if kind == "unreachable_website":
+            return "Website unreachable (network or DNS error)"
+        if kind == "navigation_error":
+            return f"Navigation failed: {bot_result.technical_observations}"[:300]
+        return (f"Bot check shown by the site ({kind}); test skipped. "
+                "PL_WebEval does not try to get past bot checks")
 
     async def analyze_css_js_with_llm(self, html_snapshot: str, ux_profile_name: str, model: str = "openai/gpt-4o-mini") -> Tuple[Dict, Optional[LLMMetrics]]:
         messages = [
@@ -1485,7 +1346,9 @@ Respond ONLY in JSON format:
                                   adapted_metrics: Optional[HomepageMetrics] = None,
                                   current_test_llm_metrics: Optional[List[LLMMetrics]] = None,
                                   models_used: Optional[Dict[str, str]] = None,
-                                  website: str = ""):
+                                  website: str = "",
+                                  status: str = "",
+                                  error_message: Optional[str] = None):
         site = website or ""
         try:
             site = site.split("://", 1)[-1]
@@ -1521,6 +1384,8 @@ Respond ONLY in JSON format:
             "test_number": test_identifier,
             "timestamp": datetime.now().isoformat(),
             "ux_profile": ux_profile_name,
+            "status": status,
+            "error_message": error_message,
             "bot_detection_encountered": bot_detected,
             "visual_comparison": asdict(visual_comparison) if visual_comparison else None,
             "ux_adaptations": ux_adaptations if ux_adaptations else [],
@@ -1538,6 +1403,10 @@ Respond ONLY in JSON format:
             f.write(f"Timestamp: {datetime.now().isoformat()}\n")
             f.write(f"UX Profile: {ux_profile_name or 'N/A'}\n")
             f.write(f"Bot Detection Encountered: {bot_detected}\n")
+            f.write(f"Status: {status}\n")
+            if error_message:
+                # Kept on one line, because this file is read line by line
+                f.write(f"Error: {' '.join(str(error_message).split())}\n")
             f.write(f"Baseline Screenshot: {baseline_screenshot_filename} ({baseline_screenshot_size} bytes)\n")
             f.write(f"Baseline Snapshot: {baseline_snapshot_filename} ({baseline_snapshot_size} bytes)\n")
             if adapted_screenshot_size > 0:
@@ -1578,6 +1447,7 @@ Respond ONLY in JSON format:
         final_ux_adaptations: List[Dict] = []
         bot_detection_was_encountered = False
         final_bot_detection_result: Optional[BotDetectionResult] = None
+        earlier_bot_check: Optional[BotDetectionResult] = None
         final_visual_comparison: Optional[VisualComparison] = None
         error_msg: Optional[str] = None
         load_time_secs: float = 0.0
@@ -1596,18 +1466,29 @@ Respond ONLY in JSON format:
                     print(f"  Could not establish Playwright MCP connection: {e}")
                     # Continue anyway - some tests might work without browser
 
-            print(f"  Navigating to {test_case.website}...")
-            load_time_secs, bot_detection_was_encountered, final_bot_detection_result = await self.navigate_to_url(test_case.website, current_test_llm_metrics, eval_model)
+            earlier_bot_check = self.bot_checked_sites.get(test_case.website)
+            if earlier_bot_check is not None:
+                print(f"  {test_case.website} showed a bot check earlier in this run; not loading it again")
+                load_time_secs, bot_detection_was_encountered, final_bot_detection_result = 0.0, True, earlier_bot_check
+            else:
+                print(f"  Navigating to {test_case.website}...")
+                load_time_secs, bot_detection_was_encountered, final_bot_detection_result = await self.navigate_to_url(test_case.website, eval_model)
+                if (bot_detection_was_encountered and final_bot_detection_result is not None
+                        and final_bot_detection_result.is_bot_detected
+                        and final_bot_detection_result.detection_type not in ("unreachable_website", "navigation_error")):
+                    self.bot_checked_sites[test_case.website] = final_bot_detection_result
 
             if bot_detection_was_encountered and not (final_bot_detection_result and not final_bot_detection_result.is_bot_detected):
-                print(f"  Bot detection blocked access or could not be bypassed: {test_case.website}")
+                # Record the test as blocked and move on: no scoring, no adaptation.
                 status = "blocked"
-                error_msg = f"Bot detection: {final_bot_detection_result.detection_type if final_bot_detection_result else 'Unknown'}"
-                baseline_screenshot_b64 = await self.take_screenshot()
-                baseline_snapshot_html = await self.get_page_snapshot()
-                metrics_obj, metrics_llm = await self.analyze_homepage_metrics(baseline_snapshot_html, baseline_screenshot_b64, eval_model)
-                if metrics_llm: current_test_llm_metrics.append(metrics_llm)
-                final_baseline_metrics = metrics_obj
+                error_msg = self._blocked_message(final_bot_detection_result)
+                if earlier_bot_check is not None:
+                    error_msg += " (seen by an earlier test on this site; the page was not loaded again)"
+                print(f"  Test marked as blocked and skipped ({test_case.website}): {error_msg}")
+                if earlier_bot_check is None:
+                    # Keep a screenshot and snapshot of what the site showed, for the record
+                    baseline_screenshot_b64 = await self.take_screenshot()
+                    baseline_snapshot_html = await self.get_page_snapshot()
                 final_baseline_metrics.load_time = load_time_secs
                 if baseline_screenshot_b64:
                     final_baseline_metrics.screenshot_size_bytes = _safe_b64_len(baseline_screenshot_b64)
@@ -1687,9 +1568,12 @@ Respond ONLY in JSON format:
             baseline_screenshot_b64, baseline_snapshot_html,
             adapted_screenshot_b64, adapted_snapshot_html, test_case.ux_profile,
             bot_detection_was_encountered, final_visual_comparison, final_ux_adaptations,
-            final_baseline_metrics, final_adapted_metrics, current_test_llm_metrics,
+            None if status == "blocked" else final_baseline_metrics,  # a blocked test is not scored
+            final_adapted_metrics, current_test_llm_metrics,
             models_used={"generation": gen_model, "evaluation_metrics": eval_model, "evaluation_visual": eval_model},
-            website=test_case.website
+            website=test_case.website,
+            status=status,
+            error_message=error_msg,
         )
 
         result = HomepageResult(
@@ -1760,7 +1644,7 @@ Respond ONLY in JSON format:
             except Exception as e:
                 print(f"Unhandled error during test {idx} ({tc.website}): {e}")
             finally:
-                # Small pacing between tests to avoid rate/bot triggers
+                # Short pause between tests to keep the request rate low
                 await asyncio.sleep(0.5)
 
         return self.results

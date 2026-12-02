@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Dict, List, Optional, Tuple
+from typing import Dict, List, Optional
 
 @dataclass
 class UXProfile:
@@ -20,12 +20,11 @@ class TestCase:
 
 @dataclass
 class BotDetectionResult:
+    """Classification of a loaded page. A detected bot check is only recorded; the test is marked 'blocked'."""
     is_bot_detected: bool
     confidence_score: float
     detection_type: str
     recommended_action: str
-    click_coordinates: Optional[Tuple[int, int]] = None
-    alternative_strategy: str = ""
     llm_reasoning: str = ""
     technical_observations: str = ""
     confidence_factors: str = ""

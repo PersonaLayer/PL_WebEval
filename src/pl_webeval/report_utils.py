@@ -171,7 +171,7 @@ def generate_comprehensive_report_html(results: List[HomepageResult], stats_dir:
             </div>
             <div class="metric-card">
                 <div class="metric-value">{blocked_tests}</div>
-                <div class="metric-label">Bot Blocked</div>
+                <div class="metric-label">Blocked</div>
             </div>
             <div class="metric-card">
                 <div class="metric-value">{failed_tests}</div>
@@ -603,8 +603,8 @@ def generate_individual_test_html(result: HomepageResult) -> str:
             </div>'''
         html_content += '</div></div>'
 
-    # Metrics
-    if result.baseline_metrics or result.adapted_metrics:
+    # Metrics (a blocked test is not scored)
+    if result.status != "blocked" and (result.baseline_metrics or result.adapted_metrics):
         html_content += '''
         <div class="section">
             <h3>Accessibility Metrics</h3>
@@ -735,7 +735,7 @@ def generate_index_dashboard_html(results: List[HomepageResult], output_dir: Pat
             </div>
             <div class="metric-card">
                 <div class="metric-value">{blocked}</div>
-                <div class="metric-label">Bot Blocked</div>
+                <div class="metric-label">Blocked</div>
             </div>
             <div class="metric-card">
                 <div class="metric-value">{failed}</div>

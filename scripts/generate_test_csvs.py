@@ -2,13 +2,11 @@ import csv
 import os
 from pathlib import Path
 
-# Define the sites
+# Define the sites. Only list websites you own or whose terms allow automated access,
+# and keep runs small. The default is the reserved example domain, so that nobody runs
+# the tool against company websites by default.
 sites = [
-    "https://www.homeplus.co.kr",
-    "https://www.lotteon.com",
-    "https://www.ssg.com",
-    "https://www.kurly.com",
-    "https://www.coupang.com"
+    "https://example.com",
 ]
 
 # Define the LLMs
@@ -71,7 +69,7 @@ ux_profiles = [
 output_dir = Path(__file__).parent.parent / "data"
 output_dir.mkdir(exist_ok=True)
 
-# Generate smoketest CSV (5 sites x 1 LLM x 1 profile = 5 tests)
+# Generate smoketest CSV (one test per site: first LLM, first profile)
 smoketest_file = output_dir / "smoketest_sites.csv"
 with open(smoketest_file, 'w', newline='', encoding='utf-8') as f:
     writer = csv.writer(f)
@@ -98,7 +96,7 @@ with open(smoketest_file, 'w', newline='', encoding='utf-8') as f:
 print(f"[SUCCESS] Generated smoketest CSV: {smoketest_file}")
 print(f"   Total tests: {test_id - 1}")
 
-# Generate full test CSV (5 sites x 3 LLMs x 45 profiles = 675 tests)
+# Generate full test CSV (sites x 3 LLMs x 45 profiles; 135 tests per site)
 full_test_file = output_dir / "test_cases_full_suite.csv"
 with open(full_test_file, 'w', newline='', encoding='utf-8') as f:
     writer = csv.writer(f)

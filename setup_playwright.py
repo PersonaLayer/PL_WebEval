@@ -104,8 +104,8 @@ def create_env_file():
             "",
             "# Playwright MCP Configuration",
             "# Set to 'true' to run browser in headless mode (no visible window)",
-            "# Set to 'false' for better compatibility with bot detection",
-            "PLAYWRIGHT_HEADLESS=false",
+            "# Set to 'false' to watch the browser",
+            "PLAYWRIGHT_HEADLESS=true",
             "",
             "# Optional: Path to custom Playwright MCP CLI",
             "# PLAYWRIGHT_MCP_CLI_PATH=/path/to/playwright-mcp/cli.js",
@@ -193,9 +193,9 @@ def main():
         print("1. Ensure your OPENROUTER_API_KEY is set in the .env file")
         print("2. Run: python -m pl_webeval.cli")
         print("\nTips:")
-        print("- For better bot evasion, keep PLAYWRIGHT_HEADLESS=false")
         print("- If you encounter issues, try running with visible browser")
-        print("- Some sites may still block automation - this is expected")
+        print("- If a site shows a bot check, the test is marked 'blocked' and skipped")
+        print("- Only test sites you own or whose terms allow automated access")
         return 0
     else:
         print("\nSetup completed with warnings")

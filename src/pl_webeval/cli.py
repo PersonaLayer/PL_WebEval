@@ -348,7 +348,6 @@ Examples:
         all_results = []
         for evaluator in evaluators.values():
             all_results.extend(evaluator.results)
-        all_results.extend(results)  # Add any additional results
 
         # Clean disconnect all evaluators after all tests complete
         disconnect_tasks = [evaluator.disconnect() for evaluator in evaluators.values()]
@@ -372,7 +371,7 @@ Examples:
 
             print(f"\nOf the newly run tests:")
             print(f"  Successful: {successful}")
-            print(f"  Bot Blocked: {blocked}")
+            print(f"  Blocked (bot check, unreachable or no browser session): {blocked}")
 
             adapted_count = sum(1 for r in all_results if r.ux_adaptations and len(r.ux_adaptations) > 0)
             print(f"  Tests with Adaptations: {adapted_count}")
