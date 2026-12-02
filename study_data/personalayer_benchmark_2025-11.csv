@@ -1,0 +1,271 @@
+persona_id,persona,category,site,site_url,model,baseline_accessibility,adapted_accessibility,delta_accessibility,delta_readability,delta_visual_complexity,valid_adapted_metrics
+VA1,Low Vision,Visual Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,82,0,0,-6,yes
+VA1,Low Vision,Visual Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,-10,yes
+VA1,Low Vision,Visual Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,,0,0,0,no
+VA1,Low Vision,Visual Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+VA1,Low Vision,Visual Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+VA1,Low Vision,Visual Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,,0,0,0,no
+VA2,Color Blindness,Visual Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+VA2,Color Blindness,Visual Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-5,0,yes
+VA2,Color Blindness,Visual Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+VA2,Color Blindness,Visual Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,82,-3,0,-6,yes
+VA2,Color Blindness,Visual Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+VA2,Color Blindness,Visual Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+VA3,Dark Environment User,Visual Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+VA3,Dark Environment User,Visual Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-5,0,yes
+VA3,Dark Environment User,Visual Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+VA3,Dark Environment User,Visual Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+VA3,Dark Environment User,Visual Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+VA3,Dark Environment User,Visual Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,85,75,-10,-5,5,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,45,-27,-13,0,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,12,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,-10,0,yes
+VA4,Photophobia (Light Sensitivity),Visual Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-6,7,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+MA1,Reduced Dexterity,Motor & Navigation Support,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,Kurly,https://www.kurly.com,google/gemini-2.5-flash,85,75,-10,5,5,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-6,7,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+MA4,Touchscreen Optimization,Motor & Navigation Support,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,15,0,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,85,75,-10,10,5,yes
+CA1,High Cognitive Load Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-10,0,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,-3,7,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,12,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+CA6,"Neurodivergent (Autism, ADHD)",Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,-10,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+CA7,Reading Disorders (Dyslexia),Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,-5,8,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,85,85,0,0,0,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,-2,-2,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+CA8,Motion Sensitivity,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,10,0,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,5,-15,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-6,7,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+CA9,Attention or Anxiety Issues,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,10,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,82,0,7,0,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-10,0,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-6,7,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,0,6,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+PA1,Minimalist UX Seeker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+PA2,Power User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+PA2,Power User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-10,0,yes
+PA2,Power User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+PA2,Power User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA2,Power User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,5,0,yes
+PA2,Power User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA3,Multitasker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA3,Multitasker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,10,10,yes
+PA3,Multitasker,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,65,0,-2,-7,yes
+PA3,Multitasker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,3,6,yes
+PA3,Multitasker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+PA3,Multitasker,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,5,0,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+PA4,Visual Design Aesthetic Lover,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,82,0,-3,0,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,85,75,-10,0,-10,yes
+PA5,Speed Prioritizer,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,72,85,13,0,2,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,-8,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,10,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,20,yes
+PA6,Offline-Slow Internet Mode,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,10,yes
+PA7,Personalized Language User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA7,Personalized Language User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,85,10,0,5,yes
+PA7,Personalized Language User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,,0,0,0,no
+PA7,Personalized Language User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,100,15,0,0,yes
+PA7,Personalized Language User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,85,75,-10,0,-5,yes
+PA7,Personalized Language User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+PA8,Left-handed User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+PA8,Left-handed User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+PA8,Left-handed User,Personalization-Oriented Personas,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,,0,0,0,no
+PA8,Left-handed User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,82,0,0,0,yes
+PA8,Left-handed User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+PA8,Left-handed User,Personalization-Oriented Personas,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,-5,8,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,-5,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,45,-27,-23,0,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,82,-3,-2,4,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+CA10,Language Variance User,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,,0,0,0,no
+IA1,Voice-Only User,Input Style,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+IA1,Voice-Only User,Input Style,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-5,0,yes
+IA1,Voice-Only User,Input Style,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,25,-47,-33,0,yes
+IA1,Voice-Only User,Input Style,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+IA1,Voice-Only User,Input Style,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,85,75,-10,5,5,yes
+IA1,Voice-Only User,Input Style,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+BA1,Impatient User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,82,-3,5,-8,yes
+BA1,Impatient User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-10,-15,yes
+BA1,Impatient User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,72,7,8,0,yes
+BA1,Impatient User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+BA1,Impatient User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA1,Impatient User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,45,-27,-13,0,yes
+BA2,Perfectionist,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+BA2,Perfectionist,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+BA2,Perfectionist,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,65,0,2,7,yes
+BA2,Perfectionist,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA2,Perfectionist,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,-5,0,yes
+BA2,Perfectionist,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+BA3,Anxious User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA3,Anxious User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+BA3,Anxious User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,72,7,8,0,yes
+BA3,Anxious User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,-2,10,yes
+BA3,Anxious User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA3,Anxious User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,10,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,85,75,-10,-5,-10,yes
+BA4,Curious Explorer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,82,-3,-2,-8,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,85,75,-10,0,5,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,80,82,2,5,-8,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,-5,0,yes
+BA5,Rager-Frustrated Easily,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,85,10,0,5,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,-5,yes
+BA6,Passive Scroller,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,72,7,8,0,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,82,-3,0,-6,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA7,Goal-Oriented Sprinter,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-3,7,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,-5,8,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,65,72,7,8,0,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,82,0,-3,0,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+BA8,Casual Multitasker,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,82,0,3,0,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-5,15,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA10,Delayed Reactor,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,5,0,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,-2,-2,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+MA2,Keyboard-Only Navigator,Motor & Navigation Support,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-10,0,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,82,-3,5,-8,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,82,-3,0,-6,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+HA1,Visual Notifications,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,5,-15,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+HA2,Captions & Transcripts,Hearing & Media Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+SA1,No Autoplay Media,General Safety,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,-2,-2,yes
+SA1,No Autoplay Media,General Safety,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,5,0,yes
+SA1,No Autoplay Media,General Safety,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+SA1,No Autoplay Media,General Safety,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+SA1,No Autoplay Media,General Safety,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,5,0,yes
+SA1,No Autoplay Media,General Safety,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+SA2,Seizure-Safe Mode,General Safety,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+SA2,Seizure-Safe Mode,General Safety,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+SA2,Seizure-Safe Mode,General Safety,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+SA2,Seizure-Safe Mode,General Safety,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+SA2,Seizure-Safe Mode,General Safety,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,15,yes
+SA2,Seizure-Safe Mode,General Safety,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-5,15,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,0,6,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+CA2,No Time Constraints,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+VA5,Alt Text Reader,Visual Accessibility,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,82,0,0,0,yes
+VA5,Alt Text Reader,Visual Accessibility,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,85,10,-10,-5,yes
+VA5,Alt Text Reader,Visual Accessibility,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,42,-30,-13,7,yes
+VA5,Alt Text Reader,Visual Accessibility,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+VA5,Alt Text Reader,Visual Accessibility,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+VA5,Alt Text Reader,Visual Accessibility,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,82,85,3,2,8,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+MA3,Visible Focus Tracker,Motor & Navigation Support,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,82,-3,-5,-8,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,10,0,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA9,Error-Aware User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,85,10,5,-5,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,-2,-2,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,85,10,0,10,yes
+CA3,Guided Helper Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,-10,-10,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-6,7,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,82,85,3,5,8,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+CA4,Simplified Language Mode,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,-3,7,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,5,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,65,-7,-8,0,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,-5,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,-5,yes
+CA5,Explanation Clarity Seeker,Cognitive & Neurodivergent UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,65,72,7,-2,0,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,75,0,0,0,yes
+BA13,Collaborative Analyzer,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,85,10,5,-5,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,35,-37,-33,0,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,2,2,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,65,-10,0,0,yes
+BA11,Confidence-Limited User,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,Kurly,https://www.kurly.com,meta-llama/llama-4-maverick,85,82,-3,5,-8,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,Kurly,https://www.kurly.com,google/gemini-2.5-flash,75,75,0,0,10,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,Kurly,https://www.kurly.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,meta-llama/llama-4-maverick,85,85,0,0,0,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,google/gemini-2.5-flash,75,85,10,5,-3,yes
+BA12,Temporal Confidence Variability,Behavioral & Emotional UX,LotteON,https://www.lotteon.com,anthropic/claude-sonnet-4,72,72,0,0,0,yes

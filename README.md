@@ -123,7 +123,7 @@ The scores come from the model in the `LLM` column, which judges the screenshots
 
 ## Study data
 
-The benchmark data of the PersonaLayer study are available from the authors on reasonable request.
+`study_data/` holds the benchmark results of the PersonaLayer study (270 scenarios, November 2025), as used in Chapter 3 of the dissertation. See `study_data/README.md` for the columns and how the five scenarios without valid adapted metrics are recorded. The expert ratings are available from the authors on reasonable request.
 
 ## Citation
 
