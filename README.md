@@ -2,6 +2,8 @@
 
 PL_WebEval is the automated benchmarking tool of the [PersonaLayer](https://github.com/PersonaLayer) project. For each test case it opens a live website in a headless browser through a bundled Playwright MCP server and captures the page. It then asks a large language model to write CSS and JavaScript that adapt the page for a selected UX persona, applies that code and captures the page again. A model scores both versions (accessibility, text readability, visual complexity) and compares the two screenshots.
 
+Project website: [personalayer.org](https://personalayer.org/)
+
 ## Requirements
 
 - Python 3.10 or later
