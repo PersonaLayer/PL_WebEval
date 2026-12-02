@@ -2,7 +2,7 @@
 
 This folder holds the automated benchmark results of the PersonaLayer study reported in Chapter 3 of the dissertation:
 
-> Aksu, E. (2026). *The Use of Artificial Intelligence in Web Interface Evaluation and Adaptation for Personalized Web Experiences* [Ph.D. dissertation]. Hanyang University.
+> Aksu, E. (2026). *The Use of Artificial Intelligence in Web Interface Evaluation and Adaptation for Personalized Web Experiences* [Ph.D. dissertation]. Hanyang University. [https://hanyang.dcollection.net/srch/srchDetail/200001007231](https://hanyang.dcollection.net/srch/srchDetail/200001007231?localeParam=en)
 
 PL_WebEval ran 270 adaptation scenarios in November 2025: 45 UX personas × 2 Korean e-commerce websites (Kurly, LotteON) × 3 models (Llama-4-Maverick, Gemini-2.5-Flash, Claude-Sonnet-4, called through OpenRouter).
 
